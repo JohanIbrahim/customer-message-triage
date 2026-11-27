@@ -66,12 +66,31 @@ Both models were evaluated using the same course test dataset, original system p
 
 ### Lecturer benchmark (separate evaluation)
 
+The lecturer benchmark has 100 customer messages: 24 standard and 76 hard. They are in English, Malay, Chinese, Tamil, German and code-switched text. All three fields must be correct for a message to score. A missing or unreadable answer counts as wrong on every field.
+
 | Model | Overall score | Result (75% threshold) |
 |---|---:|---|
-| Untuned base | 31% | FAIL |
-| V24 | **76%** | **PASS** |
+| Untuned base | 31% (31/100) | FAIL |
+| V24 | **76%** (76/100) | **PASS** |
 
-V24 improved by 45 percentage points on the lecturer's benchmark. Its detailed field-level metrics and benchmark size have not been recorded here. These scores are not the local evaluation scores above. Both evaluations were consulted during development; neither should be interpreted as a fresh independent final test.
+V24 improved by 45 percentage points on the lecturer's benchmark. These scores are not the local evaluation scores above. Both evaluations were consulted during development; neither should be interpreted as a fresh independent final test.
+
+#### Untuned base model: field-level scorecard
+
+From the lecturer's baseline scorecard. The base model was `llama3.1:latest` (8B, 4-bit) run in Ollama at temperature 0, with the project's system prompt and no examples. V24's field-level metrics on this benchmark have not been recorded.
+
+| Metric | All (100) | Standard (24) | Hard (76) |
+|---|---:|---:|---:|
+| **All three fields correct** | **31%** | **33%** | **30%** |
+| Category accuracy | 84% | 71% | 88% |
+| Urgency accuracy | 40% | 38% | 41% |
+| Human escalation accuracy | 59% | 58% | 59% |
+| Human escalation recall | 95% | 87% | 98% |
+| Human escalation precision | 58% | 62% | 57% |
+| Valid JSON and correct shape | 99% | 100% | 99% |
+| JSON-only compliance | 9% | 8% | 9% |
+
+The baseline already chose the right category most of the time. It failed mainly on urgency and escalation: it labelled 79 of the 100 messages `high` and flagged roughly 9 in 10 for a human, so it caught nearly every real escalation but only 58% of its flags were needed. It also rarely gave clean output: 91 of 100 answers were wrapped in Markdown code fences, and one multi-issue message (Q001) produced three separate JSON objects. One message is 1 point overall and about 4 points in the standard group, so differences of a few points can be luck. The scorecard is one run of one build of the base model.
 
 ## Quick start
 
@@ -124,7 +143,7 @@ This Python example is provided for reproduction and has not been independently 
 | `data/train_raw.jsonl` | 157 | Original labelled course training examples |
 | `data/data_starter.xlsx` | 50 | Additional course training examples / template |
 | `data/test_raw.jsonl` | 50 | Original course evaluation set; not training data; publish only with permission |
-| Lecturer benchmark | Not disclosed | Separate instructor evaluation; not distributed here |
+| Lecturer benchmark | 100 | Separate instructor evaluation (24 standard, 76 hard); not distributed here |
 
 The training set contains English, Malay, code-switched messages and examples in additional languages. Synthetic augmentation focuses on category boundaries, urgency, conditional escalation, multi-issue complaints and multilingual phrasing. Native-speaker and independent semantic review is incomplete.
 
@@ -227,7 +246,7 @@ See [evaluation summary](results/README.md). Local V24 evaluation used the serve
 
 ### Error analysis
 
-V24 made two exact-match errors on the local set. Category classification was correct for all 50 cases, while urgency was incorrect for two and human escalation for one. This indicates that at least some label errors occurred in the same case. Individual error messages should be examined using the evaluation reports before attributing a specific cause. The lecturer benchmark still shows a larger performance gap; its prediction-level errors are unavailable here.
+V24 made two exact-match errors on the local set. Category classification was correct for all 50 cases, while urgency was incorrect for two and human escalation for one. This indicates that at least some label errors occurred in the same case. Individual error messages should be examined using the evaluation reports before attributing a specific cause. The lecturer benchmark still shows a larger performance gap; V24's prediction-level errors on it are unavailable here. On the same benchmark, the untuned base model's main errors were over-rating urgency (79 of 100 messages labelled `high`, for example "URGENT!!! Do you sell gift wrap?"), over-escalating (58% escalation precision) and wrapping answers in code fences (9% JSON-only compliance).
 
 ## Repository structure
 
