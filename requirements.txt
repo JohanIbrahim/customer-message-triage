@@ -1,0 +1,11 @@
+# Dataset loading and evaluation
+openpyxl
+
+# Hugging Face model download
+huggingface_hub
+
+# Optional: Python-based model inference
+# torch
+# transformers
+# peft==0.18.1
+# unsloth

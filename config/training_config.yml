@@ -1,0 +1,55 @@
+project_name: customer-triage-v24
+team: NULL
+version: v24
+
+model:
+  base_model: unsloth/Llama-3.1-8B-Instruct
+  method: QLoRA
+  training_type: SFT
+  load_in_4bit: true
+  max_seq_length: 2048
+
+dataset:
+  file: data/train_sft_v24.jsonl
+  training_examples: 1825
+  train_on_assistant_only: true
+
+training:
+  epochs: 3
+  learning_rate: 0.0002
+  batch_size: 2
+  gradient_accumulation_steps: 4
+  optimizer: adamw_8bit
+  lr_scheduler_type: linear
+  weight_decay: 0.001
+
+lora:
+  rank: 32
+  alpha: 32
+  dropout: 0.0
+  bias: none
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+environment:
+  platform: GrafiLab
+  tool: Unsloth Studio
+  gpu: NVIDIA L4
+  vram: 22 GiB
+  peft_version: "0.18.1"
+
+evaluation:
+  baseline_accuracy: 0.31
+  benchmark_accuracy: 0.76
+  passing_threshold: 0.75
+
+export:
+  method: LoRA Only
+  checkpoint: "1795748341"
+  repository: johanibrahim123/Llama-3.1-8B-Triage-NULL
